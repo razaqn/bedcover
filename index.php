@@ -6,7 +6,12 @@ require_once __DIR__ . '/includes/SettingsRepository.php';
 $productRepo = new ProductRepository();
 $settingsRepo = new SettingsRepository();
 
-$products = $productRepo->getAll();
+$allProducts = $productRepo->getAll();
+// Sembunyikan produk yang Habis / Sold Out dari halaman konsumen (hanya tampil di Admin)
+$products = array_values(array_filter($allProducts, function($p) {
+    $status = strtolower(trim($p['status'] ?? ''));
+    return !str_contains($status, 'habis') && !str_contains($status, 'sold');
+}));
 $settings = $settingsRepo->getAll();
 $categories = $settingsRepo->getCategories();
 $banners = array_values(array_filter($settingsRepo->getBanners(), fn($b) => !empty($b['active'])));
@@ -198,7 +203,6 @@ if ($selectedProduct) {
               <div class="slide-text-box">
                 <div class="royal-badge">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L15 8L21 9L16.5 14L18 20L12 17L6 20L7.5 14L3 9L9 8L12 2Z"></path></svg>
-                  <span>EXCLUSIVE ROYAL BEDDING</span>
                 </div>
                 <h1 class="slide-title"><?= e($banner['title']) ?></h1>
                 <?php if (!empty($banner['subtitle'])): ?>
@@ -247,9 +251,9 @@ if ($selectedProduct) {
           <div class="luxury-crown-icon">
             <svg width="36" height="36" viewBox="0 0 24 24" fill="url(#goldGrad)"><path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V17H19V19Z"></path></svg>
           </div>
-          <h2 class="section-title">Pilihan Kategori Eksklusif</h2>
+          <h2 class="section-title">Pilihan Kategori </h2>
           <div class="gold-divider"></div>
-          <p class="section-subtitle">Pilih salah satu kategori bedcover mewah di bawah ini untuk melihat koleksi produk di dalamnya</p>
+          <p class="section-subtitle">Pilih salah satu kategori di bawah ini untuk melihat koleksi produk di dalamnya</p>
         </div>
 
         <!-- Categories Grid -->
@@ -466,6 +470,42 @@ if ($selectedProduct) {
       <div class="modal-detail-content" id="modalDetailContent">
         <!-- Rendered dynamically via JavaScript -->
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL ZOOM / LIGHTBOX FOTO PRODUK -->
+  <div class="image-zoom-overlay" id="imageZoomModal" aria-hidden="true">
+    <div class="image-zoom-topbar">
+      <div class="image-zoom-info">
+        <span class="image-zoom-title" id="imageZoomTitle">Foto Produk</span>
+        <span class="image-zoom-counter" id="imageZoomCounter">1 / 1</span>
+      </div>
+      <div class="image-zoom-controls">
+        <button type="button" class="btn-zoom-ctrl" id="btnZoomOut" title="Perkecil (Zoom Out)" aria-label="Perkecil">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+        </button>
+        <span class="zoom-level-indicator" id="zoomLevelIndicator">100%</span>
+        <button type="button" class="btn-zoom-ctrl" id="btnZoomIn" title="Perbesar (Zoom In)" aria-label="Perbesar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+        </button>
+        <button type="button" class="btn-zoom-ctrl" id="btnZoomReset" title="Reset Ukuran" aria-label="Reset Zoom">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+        </button>
+        <button type="button" class="btn-zoom-close" id="btnCloseZoomModal" title="Tutup (Esc)" aria-label="Tutup">&times;</button>
+      </div>
+    </div>
+
+    <div class="image-zoom-stage" id="imageZoomStage">
+      <button type="button" class="image-zoom-nav prev" id="btnZoomPrev" aria-label="Foto Sebelumnya" style="display: none;">&#10094;</button>
+      <div class="image-zoom-canvas" id="imageZoomCanvas">
+        <img src="" alt="Zoom Foto Produk" class="image-zoom-img" id="imageZoomImg" draggable="false" referrerpolicy="no-referrer">
+      </div>
+      <button type="button" class="image-zoom-nav next" id="btnZoomNext" aria-label="Foto Selanjutnya" style="display: none;">&#10095;</button>
+    </div>
+
+    <div class="image-zoom-bottombar">
+      <div class="image-zoom-thumbs" id="imageZoomThumbs"></div>
+      <div class="image-zoom-hint">💡 Klik pada foto atau gunakan tombol +/- &amp; scroll mouse untuk memperbesar, lalu geser untuk melihat detail bahan</div>
     </div>
   </div>
 

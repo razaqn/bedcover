@@ -279,7 +279,10 @@ document.addEventListener('DOMContentLoaded', () => {
     productTableBody.innerHTML = filtered.map(p => {
       const images = Array.isArray(p.images) && p.images.length > 0 ? p.images : ['https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=400'];
       const thumb = formatImageUrl(images[0]);
-      const isPO = String(p.status || '').toLowerCase().includes('pre-order');
+      const statusLower = String(p.status || '').toLowerCase();
+      const isPO = statusLower.includes('pre-order');
+      const isSold = statusLower.includes('habis') || statusLower.includes('sold');
+      const statusClass = isSold ? 'sold' : (isPO ? 'po' : 'ready');
       const hasVideo = !!p.video;
 
       return `
@@ -300,7 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="price-txt">${formatRupiah(p.price)}</span>
           </td>
           <td>
-            <span class="badge-status ${isPO ? 'po' : 'ready'}" style="position: static; font-size: 0.75rem;">
+            <span class="badge-status ${statusClass}" style="position: static; font-size: 0.75rem;">
               ${escapeHtml(p.status || 'Ready Stock')}
             </span>
             <div class="size-badges-list">
